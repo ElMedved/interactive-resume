@@ -262,16 +262,6 @@ export const RESUME_DATA: ResumeData = {
 
   projects: [
     {
-      id: 'proj-pipeline',
-      title: 'Automated Multi-VM E2E Test & Release Pipeline',
-      tagline: 'Multi-VM Deployment, Physical Rig Reimaging & Ranorex Gate',
-      description:
-        'Interactive simulation of a hardware-in-the-loop Azure DevOps pipeline - pulls master builds, deploys across 3 VMs (Application, Processing, and Storage nodes), reimages physical Client and Display Wall rigs, runs Ranorex E2E checks, and rolls back VM snapshots if anything regresses.',
-      tech: ['Azure DevOps', 'Ranorex', 'Hyper-V', 'PowerShell'],
-      demoType: 'pipeline',
-      year: '2026',
-    },
-    {
       id: 'proj-subnet',
       title: 'IPv4 Subnet & CIDR Diagnostic Tool',
       tagline: 'Interactive Network & Azure VNet Calculator',
@@ -279,6 +269,16 @@ export const RESUME_DATA: ResumeData = {
         'Built for quick subnetting across cloud and on-prem networks - works out network/broadcast addresses, usable host ranges, RFC 1918 scope, and a live 32-bit binary network/host split.',
       tech: ['TypeScript', 'Computer Networks', 'CIDR / IPv4', 'React'],
       demoType: 'subnet-calc',
+      year: '2026',
+    },
+    {
+      id: 'proj-pipeline',
+      title: 'Automated Multi-VM E2E Test & Release Pipeline',
+      tagline: 'Multi-VM Deployment, Physical Rig Reimaging & Ranorex Gate',
+      description:
+        'Interactive simulation of a hardware-in-the-loop Azure DevOps pipeline - pulls master builds, deploys across 3 VMs (Application, Processing, and Storage nodes), reimages physical Client and Display Wall rigs, runs Ranorex E2E checks, and rolls back VM snapshots if anything regresses.',
+      tech: ['Azure DevOps', 'Ranorex', 'Hyper-V', 'PowerShell'],
+      demoType: 'pipeline',
       year: '2026',
     },
     {
