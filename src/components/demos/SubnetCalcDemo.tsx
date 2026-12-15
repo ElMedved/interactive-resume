@@ -57,6 +57,7 @@ export const SubnetCalcDemo: React.FC = () => {
         <input
           type="text"
           aria-label="IPv4 CIDR block"
+          maxLength={32}
           value={cidrInput}
           onChange={(e) => setCidrInput(e.target.value)}
           placeholder="e.g. 10.24.0.0/24"

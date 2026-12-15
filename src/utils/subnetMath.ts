@@ -50,7 +50,8 @@ export function calculateSubnet(input: string): SubnetResult {
   }
 
   const octets = parts[0].split('.').map((o) => Number(o));
-  const cidr = Number(parts[1]);
+  const cidrRaw = parts[1].trim();
+  const cidr = cidrRaw === '' ? NaN : Number(cidrRaw);
 
   if (
     octets.length !== 4 ||

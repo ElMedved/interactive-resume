@@ -224,7 +224,7 @@ function createAnimatedMonitor(
       drawLine(196, '#7ab087', 'node-03   Ready   v1.31');
 
       drawLine(238, '#d98a4e', '$ az pipelines list', true);
-      drawLine(262, '#b8afa2', 'synergy-cd   [PASSED]');
+      drawLine(262, '#b8afa2', 'release-cd   [PASSED]');
       drawLine(284, '#b8afa2', 'infra-audit  [PASSED]');
 
       drawLine(326, '#d98a4e', '$ ip route show', true);

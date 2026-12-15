@@ -16,19 +16,19 @@ const STAGES: PipelineStage[] = [
     id: 'build',
     name: 'Master Build',
     durationMs: 520,
-    log: '✓ Pulled master #418 · Built Synergy installer artifact',
+    log: '✓ Pulled master #418 · Built release installer artifact',
   },
   {
     id: 'deploy-vms',
     name: 'Deploy 3 VMs',
     durationMs: 650,
-    log: '✓ Deployed to Server, PSN & Incident Locker VMs · Reimaged Client & Wall',
+    log: '✓ Deployed to App, Processing & Storage VMs · Reimaged Client & Wall',
   },
   {
     id: 'ranorex',
     name: 'Ranorex Suite',
     durationMs: 680,
-    log: '✓ 48/48 automated UI & Incident Locker export checks passed',
+    log: '✓ 48/48 automated UI & stream export checks passed',
   },
   {
     id: 'release',
@@ -42,7 +42,7 @@ export const PipelineDemo: React.FC = () => {
   const [statuses, setStatuses] = useState<StageStatus[]>(STAGES.map(() => 'idle'));
   const [injectFault, setInjectFault] = useState(false);
   const [logs, setLogs] = useState<string[]>([
-    'Ready. Click "Run Pipeline" to trigger automated Synergy test & release.',
+    'Ready. Click "Run Pipeline" to trigger automated multi-VM test & release.',
   ]);
   const [running, setRunning] = useState(false);
   const timerRef = useRef<number | null>(null);
@@ -58,7 +58,7 @@ export const PipelineDemo: React.FC = () => {
     soundEngine.playClick();
     setRunning(true);
     setStatuses(STAGES.map(() => 'idle'));
-    setLogs(['[azure-pipelines] Queued Synergy E2E test & release run #418...']);
+    setLogs(['[azure-pipelines] Queued multi-VM E2E test & release run #418...']);
 
     const executeStage = (idx: number) => {
       if (idx >= STAGES.length) {
@@ -79,7 +79,7 @@ export const PipelineDemo: React.FC = () => {
           setStatuses(['passed', 'rolled_back', 'failed', 'blocked']);
           setLogs((prev) => [
             ...prev,
-            '✗ Ranorex check failed: Incident Locker stream export timeout',
+            '✗ Ranorex check failed: video stream export timeout',
             '↺ Reverted 3 Hyper-V test VMs to clean baseline snapshot · Release gate blocked.',
           ]);
           setRunning(false);
@@ -100,14 +100,14 @@ export const PipelineDemo: React.FC = () => {
     soundEngine.playClick();
     setRunning(false);
     setStatuses(STAGES.map(() => 'idle'));
-    setLogs(['Ready. Click "Run Pipeline" to trigger automated Synergy test & release.']);
+    setLogs(['Ready. Click "Run Pipeline" to trigger automated multi-VM test & release.']);
   };
 
   return (
     <div className="mt-3 rounded-sm bg-[#141210] border border-[#332d27] p-3.5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono-tech text-[11px] uppercase tracking-wider text-[#d98a4e]">
-          Live Sim // Synergy VM & Ranorex Pipeline
+          Live Sim // Multi-VM & Ranorex E2E Pipeline
         </span>
         <div className="flex items-center gap-2">
           <label className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] text-[#a89f91] cursor-pointer">
@@ -134,6 +134,7 @@ export const PipelineDemo: React.FC = () => {
             onClick={reset}
             className="p-1 rounded-sm bg-[#1c1916] border border-[#332d27] text-[#a89f91] hover:text-[#f5efe6] transition cursor-pointer"
             title="Reset"
+            aria-label="Reset pipeline simulation"
           >
             <RotateCcw className="w-3 h-3" />
           </button>

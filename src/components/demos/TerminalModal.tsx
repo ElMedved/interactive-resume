@@ -249,6 +249,7 @@ export const TerminalModal: React.FC = () => {
         <input
           ref={inputRef}
           aria-label="Terminal command input"
+          maxLength={120}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
