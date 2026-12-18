@@ -808,14 +808,14 @@ export const IsometricDeskScene: React.FC<IsometricDeskSceneProps> = ({
     const keyModMat = new THREE.MeshStandardMaterial({ color: '#272b36', roughness: 0.58 });
     const keyAccentMat = new THREE.MeshStandardMaterial({ color: '#d98a4e', roughness: 0.48 });
 
-    // Main sloped case + recessed switch plate
-    const kbBase = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.048, 0.44), kbCaseMat);
+    // Main sloped case + recessed switch plate (6-row UK ISO 75% layout)
+    const kbBase = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.048, 0.48), kbCaseMat);
     kbBase.position.y = 0.024;
     kbBase.castShadow = true;
     kbBase.receiveShadow = true;
     kbGroup.add(kbBase);
 
-    const kbPlate = new THREE.Mesh(new THREE.BoxGeometry(1.11, 0.012, 0.375), kbPlateMat);
+    const kbPlate = new THREE.Mesh(new THREE.BoxGeometry(1.11, 0.012, 0.415), kbPlateMat);
     kbPlate.position.y = 0.046;
     kbGroup.add(kbPlate);
 
@@ -828,56 +828,94 @@ export const IsometricDeskScene: React.FC<IsometricDeskSceneProps> = ({
         emissiveIntensity: 0.65,
       })
     );
-    kbLed.position.set(-0.46, 0.05, -0.205);
+    kbLed.position.set(-0.46, 0.05, -0.225);
     kbGroup.add(kbLed);
 
-    // Rotary encoder knob (top-right)
+    // Rotary encoder knob (top-right, aligned with column 15.5u)
     const kbKnob = new THREE.Mesh(
       new THREE.CylinderGeometry(0.028, 0.03, 0.036, 16),
       new THREE.MeshStandardMaterial({ color: '#c88c4b', roughness: 0.35, metalness: 0.65 })
     );
-    kbKnob.position.set(0.515, 0.064, -0.15);
+    kbKnob.position.set(0.51, 0.064, -0.17);
     kbKnob.castShadow = true;
     kbGroup.add(kbKnob);
 
-    // Sculpted keycap rows (5 rows, 75% layout)
+    // Sculpted keycap rows (true 6-row 16u UK ISO 75% layout with F-row gaps, ISO Enter & inverted-T arrows)
     const keyPitchX = 0.068;
-    const keyPitchZ = 0.068;
-    const keyStartX = -0.52;
-    const keyStartZ = -0.15;
-    const keyRows: { widths: number[]; mats?: ('alpha' | 'mod' | 'accent')[] }[] = [
-      // Row 0: Esc + Function row (leaves space for rotary knob on right)
-      {
-        widths: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-        mats: ['accent', 'mod', 'mod', 'mod', 'mod', 'alpha', 'alpha', 'alpha', 'alpha', 'mod', 'mod', 'mod', 'mod', 'mod'],
-      },
-      // Row 1: Number row + Backspace + Del
-      {
-        widths: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1],
-        mats: ['mod', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'mod', 'mod'],
-      },
-      // Row 2: Tab + QWERTY + \ + PgUp
-      {
-        widths: [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 1],
-        mats: ['mod', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'mod', 'mod'],
-      },
-      // Row 3: Caps + ASDF + Enter (accent) + PgDn
-      {
-        widths: [1.75, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.25, 1],
-        mats: ['mod', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'accent', 'mod'],
-      },
-      // Row 4: Bottom row + Spacebar + Arrows
-      {
-        widths: [1.25, 1.25, 1.25, 6.25, 1, 1, 1, 1, 1, 1],
-        mats: ['mod', 'mod', 'mod', 'alpha', 'mod', 'mod', 'mod', 'accent', 'accent', 'accent'],
-      },
+    const keyPitchZ = 0.066;
+    const keyStartX = -0.544; // -8u so 16u spans -0.544 .. +0.544 symmetrically
+    const keyStartZ = -0.168;
+
+    type KeySpec = { u: number; kind?: 'alpha' | 'mod' | 'accent' | 'gap' };
+    const keyRows: KeySpec[][] = [
+      // Row 0 (F-row): Esc, 0.5u gap, F1-F4, 0.25u gap, F5-F8, 0.25u gap, F9-F12 (15u + knob at 15.5u)
+      [
+        { u: 1, kind: 'accent' },
+        { u: 0.5, kind: 'gap' },
+        { u: 1, kind: 'mod' },
+        { u: 1, kind: 'mod' },
+        { u: 1, kind: 'mod' },
+        { u: 1, kind: 'mod' },
+        { u: 0.25, kind: 'gap' },
+        { u: 1, kind: 'alpha' },
+        { u: 1, kind: 'alpha' },
+        { u: 1, kind: 'alpha' },
+        { u: 1, kind: 'alpha' },
+        { u: 0.25, kind: 'gap' },
+        { u: 1, kind: 'mod' },
+        { u: 1, kind: 'mod' },
+        { u: 1, kind: 'mod' },
+        { u: 1, kind: 'mod' },
+      ],
+      // Row 1 (Numbers): `, 1-0, -, =, Backspace (2u), Del = 16u
+      [
+        { u: 1, kind: 'mod' },
+        ...Array.from({ length: 12 }, () => ({ u: 1, kind: 'alpha' as const })),
+        { u: 2, kind: 'mod' },
+        { u: 1, kind: 'mod' },
+      ],
+      // Row 2 (QWERTY): Tab (1.5u), Q-P + [ + ] (12u), ISO Enter top (1.5u gap handled below), Home (1u) = 16u
+      [
+        { u: 1.5, kind: 'mod' },
+        ...Array.from({ length: 12 }, () => ({ u: 1, kind: 'alpha' as const })),
+        { u: 1.5, kind: 'gap' },
+        { u: 1, kind: 'mod' },
+      ],
+      // Row 3 (ASDF): Caps (1.75u), A-L + ; + ' + # (12u), ISO Enter stem (1.25u gap), PgUp (1u) = 16u
+      [
+        { u: 1.75, kind: 'mod' },
+        ...Array.from({ length: 12 }, () => ({ u: 1, kind: 'alpha' as const })),
+        { u: 1.25, kind: 'gap' },
+        { u: 1, kind: 'mod' },
+      ],
+      // Row 4 (ZXCV): UK ISO L-Shift (1.25u), \, Z-/, R-Shift (1.75u), Up Arrow (1u), PgDn (1u) = 16u
+      [
+        { u: 1.25, kind: 'mod' },
+        ...Array.from({ length: 11 }, () => ({ u: 1, kind: 'alpha' as const })),
+        { u: 1.75, kind: 'mod' },
+        { u: 1, kind: 'accent' },
+        { u: 1, kind: 'mod' },
+      ],
+      // Row 5 (Bottom): Ctrl/Win/Alt (3x1.25u), Space (6.25u), AltGr/Fn/Ctrl (3x1u), Left/Down/Right (3x1u) = 16u
+      [
+        { u: 1.25, kind: 'mod' },
+        { u: 1.25, kind: 'mod' },
+        { u: 1.25, kind: 'mod' },
+        { u: 6.25, kind: 'alpha' },
+        { u: 1, kind: 'mod' },
+        { u: 1, kind: 'mod' },
+        { u: 1, kind: 'mod' },
+        { u: 1, kind: 'accent' },
+        { u: 1, kind: 'accent' },
+        { u: 1, kind: 'accent' },
+      ],
     ];
 
     const keyGeoCache = new Map<number, THREE.BoxGeometry>();
     const getKeyGeo = (units: number) => {
       let g = keyGeoCache.get(units);
       if (!g) {
-        g = new THREE.BoxGeometry(units * keyPitchX - 0.011, 0.024, 0.056);
+        g = new THREE.BoxGeometry(units * keyPitchX - 0.01, 0.024, 0.055);
         keyGeoCache.set(units, g);
       }
       return g;
@@ -886,26 +924,42 @@ export const IsometricDeskScene: React.FC<IsometricDeskSceneProps> = ({
     keyRows.forEach((row, rIdx) => {
       let cursorX = keyStartX;
       const z = keyStartZ + rIdx * keyPitchZ;
-      row.widths.forEach((u, cIdx) => {
-        const w = u * keyPitchX;
-        const kind = row.mats?.[cIdx] ?? 'alpha';
-        const mat = kind === 'accent' ? keyAccentMat : kind === 'mod' ? keyModMat : keyAlphaMat;
-        const cap = new THREE.Mesh(getKeyGeo(u), mat);
-        cap.position.set(cursorX + w / 2, 0.061, z);
-        cap.castShadow = true;
-        kbGroup.add(cap);
+      row.forEach((key) => {
+        const w = key.u * keyPitchX;
+        if (key.kind !== 'gap') {
+          const mat =
+            key.kind === 'accent' ? keyAccentMat : key.kind === 'mod' ? keyModMat : keyAlphaMat;
+          const cap = new THREE.Mesh(getKeyGeo(key.u), mat);
+          cap.position.set(cursorX + w / 2, 0.061, z);
+          cap.castShadow = true;
+          kbGroup.add(cap);
+        }
         cursorX += w;
       });
     });
 
+    // Iconic L-shaped UK ISO Enter key spanning Row 2 (13.5u..15u) and Row 3 (13.75u..15u)
+    const isoTop = new THREE.Mesh(getKeyGeo(1.5), keyAccentMat);
+    isoTop.position.set(keyStartX + 14.25 * keyPitchX, 0.061, keyStartZ + 2 * keyPitchZ);
+    isoTop.castShadow = true;
+    kbGroup.add(isoTop);
+
+    const isoStem = new THREE.Mesh(
+      new THREE.BoxGeometry(1.25 * keyPitchX - 0.01, 0.024, keyPitchZ + 0.055),
+      keyAccentMat
+    );
+    isoStem.position.set(keyStartX + 14.375 * keyPitchX, 0.061, keyStartZ + 2.5 * keyPitchZ);
+    isoStem.castShadow = true;
+    kbGroup.add(isoStem);
+
     // Coiled braided USB-C cable running out the back of the keyboard
     const cableMat = new THREE.MeshStandardMaterial({ color: '#2b2f3c', roughness: 0.7 });
     const cablePlug = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.022, 0.05), kbCaseMat);
-    cablePlug.position.set(-0.32, 0.028, -0.24);
+    cablePlug.position.set(-0.32, 0.028, -0.26);
     kbGroup.add(cablePlug);
     const cableCoil = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.24, 14), cableMat);
     cableCoil.rotation.z = Math.PI / 2;
-    cableCoil.position.set(-0.18, 0.022, -0.31);
+    cableCoil.position.set(-0.18, 0.022, -0.33);
     cableCoil.castShadow = true;
     kbGroup.add(cableCoil);
 
