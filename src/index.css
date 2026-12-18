@@ -36,6 +36,91 @@ body,
   animation: fadeIn 0.14s ease-out forwards;
 }
 
+@keyframes hintFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.cv-first-hint {
+  background-color: #f5efe6;
+  color: #171412;
+  border: 2px solid #d98a4e;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.65),
+    0 0 24px rgba(217, 138, 78, 0.3);
+  animation: hintFloat 2.6s ease-in-out infinite;
+}
+
+.cv-first-hint-badge {
+  background-color: #d98a4e;
+  color: #171412;
+}
+
+[data-theme="winnt"] .cv-first-hint {
+  background-color: #ffffe1 !important;
+  color: #000000 !important;
+  border: 2px solid #000080 !important;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45) !important;
+}
+
+[data-theme="winnt"] .cv-first-hint-badge {
+  background-color: #000080 !important;
+  color: #ffffff !important;
+}
+
+[data-theme="crt"] .cv-first-hint {
+  background-color: #08220f !important;
+  color: #86efac !important;
+  border: 2px solid #4ade80 !important;
+  box-shadow: 0 0 24px rgba(74, 222, 128, 0.35) !important;
+}
+
+[data-theme="crt"] .cv-first-hint-badge {
+  background-color: #4ade80 !important;
+  color: #051408 !important;
+}
+
+[data-theme="blueprint"] .cv-first-hint {
+  background-color: #0f294a !important;
+  color: #f0f9ff !important;
+  border: 2px solid #38bdf8 !important;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.35) !important;
+}
+
+[data-theme="blueprint"] .cv-first-hint-badge {
+  background-color: #38bdf8 !important;
+  color: #08172b !important;
+}
+
+[data-theme="cogitator"] .cv-first-hint {
+  background-color: #241510 !important;
+  color: #f5e6c8 !important;
+  border: 2px solid #d4af37 !important;
+  box-shadow: 0 0 24px rgba(212, 175, 55, 0.3) !important;
+}
+
+[data-theme="cogitator"] .cv-first-hint-badge {
+  background-color: #9e3226 !important;
+  color: #f5e6c8 !important;
+}
+
+[data-theme="paper"] .cv-first-hint {
+  background-color: #1c1917 !important;
+  color: #f5efe6 !important;
+  border: 2px solid #b45309 !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25) !important;
+}
+
+[data-theme="paper"] .cv-first-hint-badge {
+  background-color: #d98a4e !important;
+  color: #1c1917 !important;
+}
+
 /* ------------------------------------------------------------------ */
 /* Accessibility: Focus Rings, Contrast & Reduced Motion              */
 /* ------------------------------------------------------------------ */
@@ -75,7 +160,8 @@ body,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fadeIn {
+  .animate-fadeIn,
+  .cv-first-hint {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

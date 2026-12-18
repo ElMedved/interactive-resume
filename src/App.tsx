@@ -461,19 +461,29 @@ export function App() {
         {/* First-Load Interaction Hint (fades out on first click/drag/scroll) */}
         <div
           aria-hidden={hasInteracted}
-          className={`pointer-events-none fixed bottom-24 sm:bottom-16 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100vw-1.5rem)] transition-opacity duration-500 ${
+          className={`pointer-events-none fixed bottom-28 sm:bottom-20 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100vw-1.5rem)] transition-opacity duration-500 ${
             hasInteracted ? 'opacity-0' : 'opacity-100'
           }`}
           style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
         >
-          <div className="bg-[#171412]/95 border border-[#332d27] border-l-2 border-l-[#d98a4e] px-3.5 py-2 rounded-sm shadow-xl flex items-center gap-2.5 whitespace-nowrap">
-            <MousePointerClick className="w-4 h-4 text-[#d98a4e] shrink-0" />
-            <span className="hidden sm:inline font-mono-tech text-xs text-[#f5efe6]">
-              Click items on the desk to explore · Drag to orbit · Or use the menu below
+          <div className="cv-first-hint px-4 py-2.5 sm:px-5 sm:py-3 rounded-sm flex items-center gap-3">
+            <span className="cv-first-hint-badge w-7 h-7 rounded-sm flex items-center justify-center shrink-0">
+              <MousePointerClick className="w-4 h-4" />
             </span>
-            <span className="sm:hidden font-mono-tech text-[11px] text-[#f5efe6]">
-              Tap desk items to explore or use the menu below
-            </span>
+            <div className="min-w-0">
+              <div className="text-xs sm:text-sm font-semibold leading-tight">
+                <span className="hidden sm:inline">Interactive 3D Desk</span>
+                <span className="sm:hidden">Interactive Desk</span>
+              </div>
+              <div className="font-mono-tech text-[11px] sm:text-xs opacity-85 leading-snug mt-0.5">
+                <span className="hidden sm:inline">
+                  Click items on the desk to explore · Drag to orbit · Or use the menu below
+                </span>
+                <span className="sm:hidden">
+                  Tap desk items to explore or use the menu below
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
