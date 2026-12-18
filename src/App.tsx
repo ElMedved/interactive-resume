@@ -5,6 +5,7 @@ import {
   Lightbulb,
   MessageSquareQuote,
   Moon,
+  MousePointerClick,
   Palette,
   Printer,
   RotateCcw,
@@ -31,8 +32,6 @@ interface ToastMessage {
   body: string;
 }
 
-const TOTAL_INTERACTIVES = 12;
-
 const QUICK_NAV: { id: InteractiveObjectId; num: string; label: string }[] = [
   { id: 'projects', num: '01', label: 'Projects' },
   { id: 'terminal', num: '02', label: 'Terminal' },
@@ -53,7 +52,7 @@ export function App() {
   const [plantWatered, setPlantWatered] = useState(0);
   const [resetSignal, setResetSignal] = useState(0);
   const [toast, setToast] = useState<ToastMessage | null>(null);
-  const [discovered, setDiscovered] = useState<Set<InteractiveObjectId>>(new Set());
+  const [hasInteracted, setHasInteracted] = useState(false);
   const [theme, setTheme] = useState<ThemeId>(getInitialTheme);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const themeMenuRef = useRef<HTMLDivElement | null>(null);
@@ -68,11 +67,7 @@ export function App() {
 
   const handleSelectObject = useCallback(
     (id: InteractiveObjectId) => {
-      setDiscovered((prev) => {
-        const next = new Set(prev);
-        next.add(id);
-        return next;
-      });
+      setHasInteracted(true);
 
       switch (id) {
         case 'lamp':
@@ -212,7 +207,12 @@ export function App() {
           <div className="pointer-events-none fixed inset-0 z-10 cogitator-overlay" />
         )}
         {/* 3D Isometric Room */}
-        <main aria-label="Interactive 3D DevOps desk workspace" className="w-full h-full">
+        <main
+          aria-label="Interactive 3D DevOps desk workspace"
+          className="w-full h-full"
+          onPointerDown={() => setHasInteracted(true)}
+          onWheel={() => setHasInteracted(true)}
+        >
           <DeskSceneBoundary onSelectSection={handleSelectObject}>
             <IsometricDeskScene
               lampOn={lampOn}
@@ -259,26 +259,15 @@ export function App() {
                 {RESUME_DATA.profile.title}
               </p>
             </div>
-            <div className="hidden sm:flex font-mono-tech text-[11px] text-[#8c8376] px-1 items-center gap-2.5">
-              <span>Click desk objects · Drag to orbit · Scroll to zoom</span>
-              <span className="text-[#d98a4e]">
-                [
-                {discovered.size === TOTAL_INTERACTIVES
-                  ? `${TOTAL_INTERACTIVES}/${TOTAL_INTERACTIVES} explored ★`
-                  : `${discovered.size}/${TOTAL_INTERACTIVES} explored`}
-                ]
-              </span>
+            <div className="hidden sm:flex font-mono-tech text-[11px] text-[#8c8376] px-1 items-center gap-2">
+              <span>{RESUME_DATA.profile.location}</span>
+              <span className="text-[#d98a4e]">·</span>
+              <span>Police NPPV3 &amp; SC Cleared</span>
             </div>
           </header>
 
-          {/* Top-Right / Mobile Second-Row Studio Controls + Mobile Counter */}
-          <div className="flex items-center justify-between sm:justify-end gap-2">
-            <div className="sm:hidden font-mono-tech text-[10px] text-[#a89f91] bg-[#171412]/80 border border-[#332d27]/80 px-2 py-1 rounded-sm">
-              <span>Tap · Drag · Pinch </span>
-              <span className="text-[#d98a4e]">
-                [{discovered.size}/{TOTAL_INTERACTIVES}]
-              </span>
-            </div>
+          {/* Top-Right Studio Controls */}
+          <div className="flex items-center justify-end gap-2">
 
             <div ref={themeMenuRef} className="pointer-events-auto relative">
               <div className="flex items-center bg-[#171412]/90 border border-[#332d27] rounded-sm shadow-lg divide-x divide-[#332d27]">
@@ -467,6 +456,25 @@ export function App() {
               <p className="text-xs text-[#a89f91] mt-1 leading-relaxed">{toast.body}</p>
             </div>
           )}
+        </div>
+
+        {/* First-Load Interaction Hint (fades out on first click/drag/scroll) */}
+        <div
+          aria-hidden={hasInteracted}
+          className={`pointer-events-none fixed bottom-24 sm:bottom-16 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100vw-1.5rem)] transition-opacity duration-500 ${
+            hasInteracted ? 'opacity-0' : 'opacity-100'
+          }`}
+          style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
+        >
+          <div className="bg-[#171412]/95 border border-[#332d27] border-l-2 border-l-[#d98a4e] px-3.5 py-2 rounded-sm shadow-xl flex items-center gap-2.5 whitespace-nowrap">
+            <MousePointerClick className="w-4 h-4 text-[#d98a4e] shrink-0" />
+            <span className="hidden sm:inline font-mono-tech text-xs text-[#f5efe6]">
+              Click items on the desk to explore · Drag to orbit · Or use the menu below
+            </span>
+            <span className="sm:hidden font-mono-tech text-[11px] text-[#f5efe6]">
+              Tap desk items to explore or use the menu below
+            </span>
+          </div>
         </div>
 
         {/* Bottom Editorial Index Bar: 2x4 grid on mobile, single centered bar on desktop */}
