@@ -793,31 +793,200 @@ export const IsometricDeskScene: React.FC<IsometricDeskSceneProps> = ({
     deskMat.receiveShadow = true;
     deskGroup.add(deskMat);
 
-    // Mechanical Keyboard (decorative)
-    const kb = new THREE.Mesh(
-      new THREE.BoxGeometry(1.15, 0.05, 0.4),
-      new THREE.MeshStandardMaterial({ color: '#2b2f3c', roughness: 0.5 })
-    );
-    kb.position.set(-0.1, 1.51, -0.22);
-    kb.castShadow = true;
-    deskGroup.add(kb);
+    // 75% Mechanical Keyboard (angled aluminium chassis, sculpted keycaps, rotary knob & coiled cable)
+    const kbGroup = new THREE.Group();
+    kbGroup.position.set(-0.14, 1.5, -0.22);
+    kbGroup.rotation.x = 0.055; // Subtle ergonomic typing angle
 
-    // Keycaps accent strip
-    const keyAccent = new THREE.Mesh(
-      new THREE.BoxGeometry(1.06, 0.02, 0.32),
-      new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.6 })
-    );
-    keyAccent.position.set(-0.1, 1.54, -0.22);
-    deskGroup.add(keyAccent);
+    const kbCaseMat = new THREE.MeshStandardMaterial({
+      color: '#1e212b',
+      roughness: 0.42,
+      metalness: 0.35,
+    });
+    const kbPlateMat = new THREE.MeshStandardMaterial({ color: '#11131a', roughness: 0.7 });
+    const keyAlphaMat = new THREE.MeshStandardMaterial({ color: '#393f4f', roughness: 0.55 });
+    const keyModMat = new THREE.MeshStandardMaterial({ color: '#272b36', roughness: 0.58 });
+    const keyAccentMat = new THREE.MeshStandardMaterial({ color: '#d98a4e', roughness: 0.48 });
 
-    // Mouse
-    const mouse = new THREE.Mesh(
-      new THREE.BoxGeometry(0.18, 0.05, 0.28),
-      new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.4 })
+    // Main sloped case + recessed switch plate
+    const kbBase = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.048, 0.44), kbCaseMat);
+    kbBase.position.y = 0.024;
+    kbBase.castShadow = true;
+    kbBase.receiveShadow = true;
+    kbGroup.add(kbBase);
+
+    const kbPlate = new THREE.Mesh(new THREE.BoxGeometry(1.11, 0.012, 0.375), kbPlateMat);
+    kbPlate.position.y = 0.046;
+    kbGroup.add(kbPlate);
+
+    // Subtle warm status strip on top bezel
+    const kbLed = new THREE.Mesh(
+      new THREE.BoxGeometry(0.11, 0.008, 0.012),
+      new THREE.MeshStandardMaterial({
+        color: '#e59a54',
+        emissive: '#d98a4e',
+        emissiveIntensity: 0.65,
+      })
     );
-    mouse.position.set(0.75, 1.51, -0.22);
-    mouse.castShadow = true;
-    deskGroup.add(mouse);
+    kbLed.position.set(-0.46, 0.05, -0.205);
+    kbGroup.add(kbLed);
+
+    // Rotary encoder knob (top-right)
+    const kbKnob = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.028, 0.03, 0.036, 16),
+      new THREE.MeshStandardMaterial({ color: '#c88c4b', roughness: 0.35, metalness: 0.65 })
+    );
+    kbKnob.position.set(0.515, 0.064, -0.15);
+    kbKnob.castShadow = true;
+    kbGroup.add(kbKnob);
+
+    // Sculpted keycap rows (5 rows, 75% layout)
+    const keyPitchX = 0.068;
+    const keyPitchZ = 0.068;
+    const keyStartX = -0.52;
+    const keyStartZ = -0.15;
+    const keyRows: { widths: number[]; mats?: ('alpha' | 'mod' | 'accent')[] }[] = [
+      // Row 0: Esc + Function row (leaves space for rotary knob on right)
+      {
+        widths: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        mats: ['accent', 'mod', 'mod', 'mod', 'mod', 'alpha', 'alpha', 'alpha', 'alpha', 'mod', 'mod', 'mod', 'mod', 'mod'],
+      },
+      // Row 1: Number row + Backspace + Del
+      {
+        widths: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1],
+        mats: ['mod', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'mod', 'mod'],
+      },
+      // Row 2: Tab + QWERTY + \ + PgUp
+      {
+        widths: [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 1],
+        mats: ['mod', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'mod', 'mod'],
+      },
+      // Row 3: Caps + ASDF + Enter (accent) + PgDn
+      {
+        widths: [1.75, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.25, 1],
+        mats: ['mod', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'alpha', 'accent', 'mod'],
+      },
+      // Row 4: Bottom row + Spacebar + Arrows
+      {
+        widths: [1.25, 1.25, 1.25, 6.25, 1, 1, 1, 1, 1, 1],
+        mats: ['mod', 'mod', 'mod', 'alpha', 'mod', 'mod', 'mod', 'accent', 'accent', 'accent'],
+      },
+    ];
+
+    const keyGeoCache = new Map<number, THREE.BoxGeometry>();
+    const getKeyGeo = (units: number) => {
+      let g = keyGeoCache.get(units);
+      if (!g) {
+        g = new THREE.BoxGeometry(units * keyPitchX - 0.011, 0.024, 0.056);
+        keyGeoCache.set(units, g);
+      }
+      return g;
+    };
+
+    keyRows.forEach((row, rIdx) => {
+      let cursorX = keyStartX;
+      const z = keyStartZ + rIdx * keyPitchZ;
+      row.widths.forEach((u, cIdx) => {
+        const w = u * keyPitchX;
+        const kind = row.mats?.[cIdx] ?? 'alpha';
+        const mat = kind === 'accent' ? keyAccentMat : kind === 'mod' ? keyModMat : keyAlphaMat;
+        const cap = new THREE.Mesh(getKeyGeo(u), mat);
+        cap.position.set(cursorX + w / 2, 0.061, z);
+        cap.castShadow = true;
+        kbGroup.add(cap);
+        cursorX += w;
+      });
+    });
+
+    // Coiled braided USB-C cable running out the back of the keyboard
+    const cableMat = new THREE.MeshStandardMaterial({ color: '#2b2f3c', roughness: 0.7 });
+    const cablePlug = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.022, 0.05), kbCaseMat);
+    cablePlug.position.set(-0.32, 0.028, -0.24);
+    kbGroup.add(cablePlug);
+    const cableCoil = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.24, 14), cableMat);
+    cableCoil.rotation.z = Math.PI / 2;
+    cableCoil.position.set(-0.18, 0.022, -0.31);
+    cableCoil.castShadow = true;
+    kbGroup.add(cableCoil);
+
+    deskGroup.add(kbGroup);
+
+    // Ergonomic Wireless Mouse (sculpted shell, split buttons, scroll wheel & side buttons)
+    const mouseGroup = new THREE.Group();
+    mouseGroup.position.set(0.76, 1.49, -0.21);
+    mouseGroup.rotation.y = -0.08;
+
+    const mouseBodyMat = new THREE.MeshStandardMaterial({
+      color: '#252934',
+      roughness: 0.36,
+      metalness: 0.15,
+    });
+    const mouseTrimMat = new THREE.MeshStandardMaterial({
+      color: '#14171f',
+      roughness: 0.65,
+    });
+
+    // Flat skate base
+    const mouseBase = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.096, 0.016, 20), mouseTrimMat);
+    mouseBase.scale.set(0.95, 1, 1.55);
+    mouseBase.position.y = 0.008;
+    mouseBase.castShadow = true;
+    mouseGroup.add(mouseBase);
+
+    // Sculpted palm shell (upper dome)
+    const mouseShell = new THREE.Mesh(
+      new THREE.SphereGeometry(0.095, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.52),
+      mouseBodyMat
+    );
+    mouseShell.scale.set(0.96, 0.78, 1.52);
+    mouseShell.position.set(0, 0.012, 0.006);
+    mouseShell.castShadow = true;
+    mouseGroup.add(mouseShell);
+
+    // Center button seam groove
+    const mouseSeam = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.012, 0.11), mouseTrimMat);
+    mouseSeam.position.set(0, 0.068, -0.075);
+    mouseSeam.rotation.x = 0.32;
+    mouseGroup.add(mouseSeam);
+
+    // Scroll wheel with subtle amber ring
+    const scrollWheel = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.018, 0.018, 0.016, 14),
+      new THREE.MeshStandardMaterial({ color: '#0f1117', roughness: 0.85 })
+    );
+    scrollWheel.rotation.z = Math.PI / 2;
+    scrollWheel.position.set(0, 0.072, -0.075);
+    mouseGroup.add(scrollWheel);
+
+    const scrollAccent = new THREE.Mesh(
+      new THREE.TorusGeometry(0.018, 0.0025, 8, 16),
+      new THREE.MeshStandardMaterial({ color: '#d98a4e', roughness: 0.4, metalness: 0.5 })
+    );
+    scrollAccent.rotation.y = Math.PI / 2;
+    scrollAccent.position.set(0, 0.072, -0.075);
+    mouseGroup.add(scrollAccent);
+
+    // Dual thumb side buttons on left flank
+    const sideBtnMat = new THREE.MeshStandardMaterial({ color: '#3b4254', roughness: 0.45 });
+    for (const zOff of [-0.045, -0.005]) {
+      const sideBtn = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.013, 0.032), sideBtnMat);
+      sideBtn.position.set(-0.088, 0.038, zOff);
+      mouseGroup.add(sideBtn);
+    }
+
+    // Tiny DPI indicator LED
+    const dpiLed = new THREE.Mesh(
+      new THREE.BoxGeometry(0.01, 0.004, 0.014),
+      new THREE.MeshStandardMaterial({
+        color: '#e59a54',
+        emissive: '#d98a4e',
+        emissiveIntensity: 0.8,
+      })
+    );
+    dpiLed.position.set(0, 0.081, -0.025);
+    mouseGroup.add(dpiLed);
+
+    deskGroup.add(mouseGroup);
 
     // Cozy Chair
     const chairGroup = new THREE.Group();
